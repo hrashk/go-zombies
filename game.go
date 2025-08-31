@@ -36,7 +36,7 @@ func (g *Game) draw() {
 
 func (g *Game) drawFrame(offset Point) {
 	g.screen.drawRect(offset.x-1, offset.y-1,
-		GameFrameWidth, GameFrameHeight, GameFrameSymbol)
+		GameFrameWidth+2, GameFrameHeight+2, GameFrameSymbol)
 }
 
 func (g *Game) frameOffset() Point {

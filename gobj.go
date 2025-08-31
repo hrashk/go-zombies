@@ -25,35 +25,58 @@ func newPlayer() *Player {
 		{2, 6, '_'},
 		{3, 6, '_'},
 		{4, 6, '_'},
-	}, speedX: 1, speedY: 1}}
+	}}}
 }
 
-func (s *GameObject) draw(screen Screen, offset Point) {
-	for _, p := range s.points {
+func (obj *GameObject) draw(screen Screen, offset Point) {
+	for _, p := range obj.points {
 		screen.drawFilledRect(offset.x+p.x, offset.y+p.y, 1, 1, p.symbol)
 	}
 }
 
-func (p *Player) moveUp() {
-	for i := range p.points {
-		p.points[i].y -= p.speedY
+func (obj *GameObject) isHittingWall() bool {
+	for _, p := range obj.points {
+		if p.x+obj.speedX < 0 || p.x+obj.speedX >= GameFrameWidth {
+			return true
+		}
+		if p.y+obj.speedY < 0 || p.y+obj.speedY >= GameFrameHeight {
+			return true
+		}
 	}
+	return false
+}
+
+func (p *Player) moveUp() {
+	p.speedX = 0
+	p.speedY = -1
+	p.move()
 }
 
 func (p *Player) moveDown() {
-	for i := range p.points {
-		p.points[i].y += p.speedY
-	}
+	p.speedX = 0
+	p.speedY = 1
+	p.move()
 }
 
 func (p *Player) moveLeft() {
-	for i := range p.points {
-		p.points[i].x -= p.speedX
-	}
+	p.speedX = -1
+	p.speedY = 0
+	p.move()
 }
 
 func (p *Player) moveRight() {
+	p.speedX = 1
+	p.speedY = 0
+	p.move()
+}
+
+func (p *Player) move() {
+	if p.isHittingWall() {
+		return
+	}
+
 	for i := range p.points {
 		p.points[i].x += p.speedX
+		p.points[i].y += p.speedY
 	}
 }
