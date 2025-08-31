@@ -57,6 +57,14 @@ func (g *Game) handleUserInput(event tcell.Event, quit chan struct{}) {
 			close(quit)
 		} else if ev.Rune() == ' ' {
 			g.isPaused = !g.isPaused
+		} else if ev.Rune() == 'w' {
+			g.player.moveUp()
+		} else if ev.Rune() == 's' {
+			g.player.moveDown()
+		} else if ev.Rune() == 'a' {
+			g.player.moveLeft()
+		} else if ev.Rune() == 'd' {
+			g.player.moveRight()
 		}
 	}
 }
