@@ -12,10 +12,11 @@ type Game struct {
 	screen   Screen
 	isPaused bool
 	isOver   bool
+	player   *Player
 }
 
 func newGame() *Game {
-	g := &Game{newScreen(), false, false}
+	g := &Game{newScreen(), false, false, newPlayer()}
 
 	return g
 }
@@ -25,6 +26,7 @@ func (g *Game) draw() {
 
 	fo := g.frameOffset()
 	g.drawFrame(fo)
+	g.player.draw(g.screen, fo)
 
 	if g.isOver {
 		g.showGameOver()
