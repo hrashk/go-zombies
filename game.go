@@ -88,7 +88,11 @@ func (g *Game) updateState() {
 		g.spawnZombie()
 	}
 	for _, z := range g.zombies {
-		z.move()
+		if z.isHittingWall() {
+			g.isOver = true
+		} else {
+			z.move()
+		}
 	}
 }
 
