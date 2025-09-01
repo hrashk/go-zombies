@@ -1,6 +1,8 @@
 package main
 
 import (
+	"math/rand"
+
 	"github.com/gdamore/tcell/v2"
 )
 
@@ -13,20 +15,32 @@ type Game struct {
 	isPaused bool
 	isOver   bool
 	player   *Player
+	zombies  []*Zombie
+	debugMsg string
 }
 
 func newGame() *Game {
-	g := &Game{newScreen(), false, false, newPlayer()}
-
+	g := &Game{
+		screen:   newScreen(),
+		isPaused: false,
+		isOver:   false,
+		player:   newPlayer(),
+		zombies:  []*Zombie{},
+	}
+	g.spawnZombie()
 	return g
 }
 
 func (g *Game) draw() {
 	g.screen.Clear()
+	g.screen.printString(0, 0, g.debugMsg)
 
 	fo := g.frameOffset()
 	g.drawFrame(fo)
 	g.player.draw(g.screen, fo)
+	for _, z := range g.zombies {
+		z.draw(g.screen, fo)
+	}
 
 	if g.isOver {
 		g.showGameOver()
@@ -70,4 +84,19 @@ func (g *Game) handleUserInput(event tcell.Event, quit chan struct{}) {
 }
 
 func (g *Game) updateState() {
+	if g.shouldSpawnZombie() {
+		g.spawnZombie()
+	}
+	for _, z := range g.zombies {
+		z.move()
+	}
+}
+
+func (g *Game) spawnZombie() {
+	yPos := rand.Intn(GameFrameHeight - 4)
+	g.zombies = append(g.zombies, newZombie(Point{x: GameFrameWidth - 3, y: yPos}))
+}
+
+func (g *Game) shouldSpawnZombie() bool {
+	return rand.Intn(100) < 5
 }
