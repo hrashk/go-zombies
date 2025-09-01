@@ -94,13 +94,14 @@ func (g *Game) updateState() {
 	if g.shouldSpawnZombie() {
 		g.spawnZombie()
 	}
+	g.removeHittingBullets()
 	g.updateZombies()
 	g.updateBullets()
 }
 
 func (g *Game) updateZombies() {
 	for _, z := range g.zombies {
-		if z.isHittingWall() {
+		if z.isHittingWall() || z.isHitting(&g.player.GameObject) {
 			g.isOver = true
 			return
 		} else {
@@ -110,7 +111,6 @@ func (g *Game) updateZombies() {
 }
 
 func (g *Game) updateBullets() {
-	g.removeHittingBullets()
 	for _, b := range g.bullets {
 		b.move()
 	}
@@ -121,6 +121,15 @@ func (g *Game) removeHittingBullets() {
 		if b.isHittingWall() {
 			g.bullets = append(g.bullets[:i], g.bullets[i+1:]...)
 			i--
+			continue
+		}
+		for j, z := range g.zombies {
+			if b.isHitting(&z.GameObject) {
+				g.bullets = append(g.bullets[:i], g.bullets[i+1:]...)
+				i--
+				g.zombies = append(g.zombies[:j], g.zombies[j+1:]...)
+				j--
+			}
 		}
 	}
 }

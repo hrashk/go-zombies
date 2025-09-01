@@ -34,3 +34,15 @@ func (obj *GameObject) isHittingWall() bool {
 	}
 	return false
 }
+
+func (obj *GameObject) isHitting(other *GameObject) bool {
+	for _, p := range obj.points {
+		for _, q := range other.points {
+			if (p.x == q.x && p.y == q.y) ||
+				(p.x+obj.speedX == q.x+other.speedX && p.y+obj.speedY == q.y+other.speedY) {
+				return true
+			}
+		}
+	}
+	return false
+}
