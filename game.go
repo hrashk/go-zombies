@@ -16,6 +16,7 @@ type Game struct {
 	isOver   bool
 	player   *Player
 	zombies  []*Zombie
+	bullets  []*Bullet
 	debugMsg string
 }
 
@@ -25,7 +26,6 @@ func newGame() *Game {
 		isPaused: false,
 		isOver:   false,
 		player:   newPlayer(),
-		zombies:  []*Zombie{},
 	}
 	g.spawnZombie()
 	return g
@@ -40,6 +40,9 @@ func (g *Game) draw() {
 	g.player.draw(g.screen, fo)
 	for _, z := range g.zombies {
 		z.draw(g.screen, fo)
+	}
+	for _, b := range g.bullets {
+		b.draw(g.screen, fo)
 	}
 
 	if g.isOver {
@@ -71,14 +74,18 @@ func (g *Game) handleUserInput(event tcell.Event, quit chan struct{}) {
 			close(quit)
 		} else if ev.Rune() == ' ' {
 			g.isPaused = !g.isPaused
-		} else if ev.Rune() == 'w' {
-			g.player.moveUp()
-		} else if ev.Rune() == 's' {
-			g.player.moveDown()
-		} else if ev.Rune() == 'a' {
-			g.player.moveLeft()
-		} else if ev.Rune() == 'd' {
-			g.player.moveRight()
+		} else if !g.isPaused && !g.isOver {
+			if ev.Rune() == 'w' {
+				g.player.moveUp()
+			} else if ev.Rune() == 's' {
+				g.player.moveDown()
+			} else if ev.Rune() == 'a' {
+				g.player.moveLeft()
+			} else if ev.Rune() == 'd' {
+				g.player.moveRight()
+			} else if ev.Key() == tcell.KeyEnter {
+				g.fireBullet()
+			}
 		}
 	}
 }
@@ -94,6 +101,9 @@ func (g *Game) updateState() {
 			z.move()
 		}
 	}
+	for _, b := range g.bullets {
+		b.move()
+	}
 }
 
 func (g *Game) spawnZombie() {
@@ -103,4 +113,8 @@ func (g *Game) spawnZombie() {
 
 func (g *Game) shouldSpawnZombie() bool {
 	return rand.Intn(100) < 5
+}
+
+func (g *Game) fireBullet() {
+	g.bullets = append(g.bullets, newBullet(Point{x: g.player.points[8].x + 1, y: g.player.points[8].y}))
 }
